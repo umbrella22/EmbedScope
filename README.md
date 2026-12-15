@@ -46,7 +46,7 @@ escope -d tcp://127.0.0.1:9337 diagnose --output diagnosis --logs 8
 
 ## 连接本地模拟器
 
-除参考设备外，Inspector 可以直接检查实现 EmbedScope v1 的本地模拟器。`escope-desktop --live tcp://127.0.0.1:9337` 会自动连接并开启刷新，但仍默认在“检查”模式；发送点击需要用户主动切换。`--live` 只接受显式回环 IP 和非零端口。原来的位置参数仍只预填地址，不自动打开串口或远端设备。
+除参考设备外，Inspector 可以直接检查实现 EmbedScope v1 的本地模拟器。`escope-desktop --live tcp://127.0.0.1:9337` 会自动连接并开启刷新，但仍默认在“检查”模式；发送点击需要用户主动切换。自动刷新目标间隔 100 ms，慢快照完成前不会重入或追补积压；不代表应用帧率。普通连接仍为 1 秒。`--live` 只接受显式回环 IP 和非零端口。原来的位置参数仍只预填地址，不自动打开串口或远端设备。
 
 例如，在相邻的 EmbedTypescript 仓库构建启用 `scope` 的 CLI 后，可以让它拉起本仓库构建的 Inspector：
 

@@ -188,7 +188,7 @@ impl Inspector {
                     self.hello = Some(hello);
                     if std::mem::take(&mut self.live_on_connect) {
                         self.auto = true;
-                        self.send(Command::Auto(true));
+                        self.send(Command::Preview);
                     }
                 }
                 Update::Snapshot(nodes, metrics, capture) => {

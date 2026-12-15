@@ -486,7 +486,7 @@ fn live_launch_refreshes_only_the_first_connection_and_keeps_input_off() {
     ));
     connect(&tx, capability::INPUT | capability::CAPTURE);
     app.receive(&ctx);
-    assert!(matches!(commands.try_recv(), Ok(Command::Auto(true))));
+    assert!(matches!(commands.try_recv(), Ok(Command::Preview)));
     assert!(app.auto && !app.inject);
     tx.send(Update::Disconnected).unwrap();
     connect(&tx, capability::INPUT | capability::CAPTURE);

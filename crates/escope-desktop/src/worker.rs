@@ -8,6 +8,7 @@ pub enum Command {
     Refresh,
     Tap(u32, u32),
     Auto(bool),
+    Preview,
 }
 pub enum Update {
     Connected(DeviceInfo, Hello),
@@ -43,8 +44,13 @@ pub fn spawn() -> (async_mpsc::Sender<Command>, mpsc::Receiver<Update>) {
                         .await
                         {
                             Ok(session) => {
-                                if let Err(error) =
-                                    connected(&session, &mut receiver, &updates).await
+                                if let Err(error) = connected(
+                                    &session,
+                                    &mut receiver,
+                                    &updates,
+                                    crate::local_target(&endpoint),
+                                )
+                                .await
                                 {
                                     let _ = updates.send(Update::Error(error.to_string()));
                                 }
@@ -92,6 +98,7 @@ async fn connected(
     session: &Session,
     commands: &mut async_mpsc::Receiver<Command>,
     updates: &mpsc::SyncSender<Update>,
+    loopback: bool,
 ) -> escope_host::Result<()> {
     let info = session.info().await?;
     let _ = updates.send(Update::Connected(info, session.hello().clone()));
@@ -106,7 +113,10 @@ async fn connected(
     }
     let _ = updates.send(Update::Busy(false));
     let mut auto = false;
-    let mut ticker = tokio::time::interval(Duration::from_secs(1));
+    let mut period = Duration::from_secs(1);
+    let mut ticker = tokio::time::interval(period);
+    // Never queue missed captures behind a slow target or a slow consumer.
+    ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
     loop {
         tokio::select! {
             command = commands.recv() => {
@@ -116,6 +126,15 @@ async fn connected(
                     Some(Command::Refresh) => snapshot(session, updates).await,
                     Some(Command::Tap(x,y)) => {
                         match session.tap(x,y,60).await { Ok(()) => snapshot(session, updates).await, Err(e) => Err(e) }
+                    }
+                    Some(Command::Preview) => {
+                        if loopback {
+                            auto=true;
+                            period=Duration::from_millis(100);
+                            ticker=tokio::time::interval(period);
+                            ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+                        }
+                        Ok(())
                     }
                     Some(Command::Auto(value)) => { auto = value; Ok(()) }
                     Some(Command::Connect(_, _)) => Ok(()),
@@ -133,9 +152,11 @@ async fn connected(
             _ = ticker.tick() => {
                 if session.is_closed() { return Err(escope_host::Error::Disconnected); }
                 if auto {
+                    let start=tokio::time::Instant::now();
                     let _ = updates.send(Update::Busy(true));
                     if let Err(error) = snapshot(session, updates).await { let _ = updates.send(Update::Error(error.to_string())); }
                     let _ = updates.send(Update::Busy(false));
+                    if start.elapsed()>=period {ticker.reset();}
                 }
             }
         }
