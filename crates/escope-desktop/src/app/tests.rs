@@ -474,3 +474,22 @@ fn capability_and_filtered_log_empty_states_keep_truthful_messages() {
         .iter()
         .any(|(text, _, _)| text == "No matching events"));
 }
+
+#[test]
+fn live_launch_refreshes_only_the_first_connection_and_keeps_input_off() {
+    let (mut app, tx, mut commands) = fixture();
+    let ctx = egui::Context::default();
+    app.start_live();
+    assert!(matches!(
+        commands.try_recv(),
+        Ok(Command::Connect(_, false))
+    ));
+    connect(&tx, capability::INPUT | capability::CAPTURE);
+    app.receive(&ctx);
+    assert!(matches!(commands.try_recv(), Ok(Command::Auto(true))));
+    assert!(app.auto && !app.inject);
+    tx.send(Update::Disconnected).unwrap();
+    connect(&tx, capability::INPUT | capability::CAPTURE);
+    app.receive(&ctx);
+    assert!(!app.auto && !app.inject && commands.try_recv().is_err());
+}

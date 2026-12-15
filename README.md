@@ -44,6 +44,22 @@ escope -d tcp://127.0.0.1:9337 diagnose --output diagnosis --logs 8
 
 左下角地球菜单支持“跟随系统 / English / 简体中文”，主题按钮切换深浅外观。PNG 保存、日志筛选和自动刷新可以在同一会话中使用。
 
+## 连接本地模拟器
+
+除参考设备外，Inspector 可以直接检查实现 EmbedScope v1 的本地模拟器。`escope-desktop --live tcp://127.0.0.1:9337` 会自动连接并开启刷新，但仍默认在“检查”模式；发送点击需要用户主动切换。`--live` 只接受显式回环 IP 和非零端口。原来的位置参数仍只预填地址，不自动打开串口或远端设备。
+
+例如，在相邻的 EmbedTypescript 仓库构建启用 `scope` 的 CLI 后，可以让它拉起本仓库构建的 Inspector：
+
+```sh
+# 从 EmbedScope 根目录执行；不需要运行 escope simulate
+cargo build --locked -p escope-desktop
+(cd ../EmbedTypescript/rust && cargo build --locked -p embedts-builder --features scope)
+../EmbedTypescript/rust/target/debug/embedts dev ../EmbedTypescript/tests/integration/ui-host/scope.tsx \
+  --scope --watch --port 0 --inspector target/debug/escope-desktop
+```
+
+这里的 UI 树和显示来自运行中的应用，不是参考设备的合成计数器。也可以让 CLI 单独启动模拟器，再将终端打印的地址交给现有的 `escope -d` 命令。此功能不需要在 Inspector 中链接 EmbedTS。
+
 ## 设备接入
 
 Rust 固件依赖 `escope-agent` 和 `escope-protocol`，实现 `Backend`，将传输字节交给有界帧解码器。应用提供任务调度、HAL、显示与输入，断线时调用 `Agent::reset` 释放会话资源。`escope-lvgl` 提供 UI 线程桥和可选原生树适配器，适配器与应用使用同一 LVGL provider、ABI 和配置。

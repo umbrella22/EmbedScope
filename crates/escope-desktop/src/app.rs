@@ -68,6 +68,7 @@ pub struct Inspector {
     error: Option<String>,
     busy: bool,
     auto: bool,
+    live_on_connect: bool,
     inject: bool,
     save_path: String,
     png_save: PngSaver,
@@ -123,6 +124,7 @@ impl Inspector {
             error: None,
             busy: false,
             auto: false,
+            live_on_connect: false,
             inject: false,
             save_path: default_capture_path(),
             png_save: PngSaver::default(),
@@ -135,6 +137,11 @@ impl Inspector {
             show_logs: true,
             last_snapshot: None,
         }
+    }
+
+    pub fn start_live(&mut self) {
+        self.live_on_connect = true;
+        self.send(Command::Connect(self.endpoint.clone(), false));
     }
 
     fn supports(&self, capability: u32) -> bool {
@@ -179,6 +186,10 @@ impl Inspector {
                     self.error = None;
                     self.info = Some(info);
                     self.hello = Some(hello);
+                    if std::mem::take(&mut self.live_on_connect) {
+                        self.auto = true;
+                        self.send(Command::Auto(true));
+                    }
                 }
                 Update::Snapshot(nodes, metrics, capture) => {
                     self.selected =
@@ -207,7 +218,10 @@ impl Inspector {
                 Update::LogGap(count) => {
                     self.host_skipped_logs = self.host_skipped_logs.saturating_add(count);
                 }
-                Update::Error(error) => self.error = Some(error),
+                Update::Error(error) => {
+                    self.live_on_connect = false;
+                    self.error = Some(error);
+                }
                 Update::Disconnected => {
                     self.clear_device();
                     self.busy = false;
