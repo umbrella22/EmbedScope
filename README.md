@@ -48,13 +48,14 @@ escope -d tcp://127.0.0.1:9337 diagnose --output diagnosis --logs 8
 
 除参考设备外，Inspector 可以直接检查实现 EmbedScope v1 的本地模拟器。`escope-desktop --live tcp://127.0.0.1:9337` 会自动连接并开启刷新，但仍默认在“检查”模式；发送点击需要用户主动切换。自动刷新目标间隔 100 ms，慢快照完成前不会重入或追补积压；不代表应用帧率。普通连接仍为 1 秒。`--live` 只接受显式回环 IP 和非零端口。原来的位置参数仍只预填地址，不自动打开串口或远端设备。
 
-例如，在相邻的 EmbedTypescript 仓库构建启用 `scope` 的 CLI 后，可以让它拉起本仓库构建的 Inspector：
+通过 crates.io 安装带 `scope` 的原生模拟器（Rust 1.100+、C 工具链和 libclang），无需检出 EmbedTypescript 或 dangoOS。已有工作区配置 SDK 时可直接运行 `dev`。新建工程请将下方的 `/path/to/sdk` 换成独立工具包的 `sdk/`，或 npm 包 `@embed-typescript/sdk@0.6.0-dev.1` 中的 `abi4/`。两者都提供 CLI 模板使用的 `@embedts/sdk`。
 
 ```sh
 # 从 EmbedScope 根目录执行；不需要运行 escope simulate
 cargo build --locked -p escope-desktop
-(cd ../EmbedTypescript/rust && cargo build --locked -p embedts-builder --features scope)
-../EmbedTypescript/rust/target/debug/embedts dev ../EmbedTypescript/tests/integration/ui-host/scope.tsx \
+cargo install embedts-builder --version 0.6.0-dev.1 --locked --features scope
+embedts init target/counter --sdk /path/to/sdk
+embedts dev target/counter/scripts/main.tsx \
   --scope --watch --port 0 --inspector target/debug/escope-desktop
 ```
 
