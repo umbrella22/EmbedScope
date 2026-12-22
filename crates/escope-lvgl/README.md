@@ -9,12 +9,11 @@ The default `no_std` crate provides `TreeSource`, `UiBridge` and a bounded `Node
 escope-lvgl = "0.6.0"
 ```
 
-The published 0.6.0 adapter uses `rs_lvgl_sys` 0.8. The source manifest
-also accepts 0.13 with default features disabled. The app selects the widgets
-and fonts. The registry example remains pinned to 0.8.0. For an unpublished
-provider, patch `rs_lvgl_sys` at the application workspace root and use
-the matching adapter source. Check `cargo tree -i rs_lvgl_sys` after resolving
-the lockfile. Apps with their own `TreeSource` can leave `native` disabled.
+The published 0.6.0 native adapter uses `rs_lvgl_sys` 0.8. The adapter
+in this checkout also supports 0.13 and leaves widget and font selection
+to the application. The [native example](../../examples/rs-lvgl-ui/README.md)
+tests the source adapter against registry 0.13.0. With the published SDK,
+applications using 0.13 can supply a `TreeSource` and leave `native` disabled.
 Cargo allows one `links = "lvgl"` provider. The application and adapter must
 resolve the same provider, source and configuration. Native bindings require a
 C compiler and libclang. Display capture and input remain platform responsibilities.

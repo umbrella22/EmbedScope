@@ -72,7 +72,7 @@ def package(context, allow_dirty=False):
 def check_native_dependencies(metadata, version, patches):
     """Require one shared registry LVGL provider and the intended SDK source."""
     expected = {"escope-protocol": version, "escope-lvgl": version,
-        "rs_lvgl": "0.8.0", "rs_lvgl_ui": "0.8.0", "rs_lvgl_sys": "0.8.0"}
+        "rs_lvgl": "0.13.0", "rs_lvgl_ui": "0.13.0", "rs_lvgl_sys": "0.13.0"}
     registry = "registry+https://github.com/rust-lang/crates.io-index"
     for name, required in expected.items():
         packages = [package for package in metadata["packages"] if package["name"] == name]
@@ -100,9 +100,9 @@ api-0-8 = ["composition", "rs_lvgl_ui/widget-bar", "rs_lvgl_ui/widget-msgbox", "
 [dependencies]
 ''' + f'escope-protocol = "={context.version}"\n'
         + f'escope-lvgl = {{ version = "={context.version}", features = ["native"] }}\n'
-        + '''rs_lvgl = { version = "=0.8.0", default-features = false, features = ["alloc", "unsafe_no_autoinit"] }
-rs_lvgl_ui = { version = "=0.8.0", default-features = false, features = ["alloc", "no-autoinit"] }
-rs_lvgl_sys = "=0.8.0"
+        + '''rs_lvgl = { version = "=0.13.0", default-features = false, features = ["alloc"] }
+rs_lvgl_ui = { version = "=0.13.0", default-features = false, features = ["alloc"] }
+rs_lvgl_sys = "=0.13.0"
 ''' + patch)
     shutil.copytree(ROOT / "examples/rs-lvgl-ui/src", fixture / "src", dirs_exist_ok=True)
     metadata = json.loads(subprocess.check_output(["cargo", "metadata", "--format-version=1", "--features", "api-0-8"],
@@ -110,7 +110,7 @@ rs_lvgl_sys = "=0.8.0"
     check_native_dependencies(metadata, context.version, patches)
     context.run("consumer-native-ui", ["cargo", "test", "--manifest-path", fixture / "Cargo.toml",
         "--features", "api-0-8", "--locked", "--", "--test-threads=1"])
-    context.receipt["native_provider"] = {"name": "rs_lvgl_sys", "version": "0.8.0", "source": "crates.io"}
+    context.receipt["native_provider"] = {"name": "rs_lvgl_sys", "version": "0.13.0", "source": "crates.io"}
     context.save()
 
 

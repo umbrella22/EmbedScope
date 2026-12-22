@@ -1,7 +1,7 @@
 # rs_lvgl_ui inspection contract
 
 This independent consumer checks the **source** EmbedScope native adapter against
-published `rs_lvgl` / `rs_lvgl_ui` 0.8.0 using a single `rs_lvgl_sys` provider.
+published `rs_lvgl` / `rs_lvgl_ui` 0.13.0 using a single `rs_lvgl_sys` provider.
 It mounts `App::Action` applications on real LVGL memory displays,
 then reads the native tree through `UiBridge` and the binary protocol.
 
@@ -48,5 +48,5 @@ The display's synchronous flush confirms actual native rendering.
 
 The release verifier runs the `api-0-8` consumer against extracted SDK archives
 and against the public SDK after publication. The fixture pins the registry
-`rs_lvgl_sys` 0.8.0 provider so fresh locks exercise the same native baseline.
+`rs_lvgl_sys` 0.13.0 provider so fresh locks exercise the same native baseline.
 No window or physical device is required.
