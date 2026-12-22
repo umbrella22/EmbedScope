@@ -99,7 +99,7 @@ checksum = "b365fabc795046672053e29c954733ec3b05e4be654ab130fe8f1f94d7051f35"
 
 [[package]]
 name = "escope-lvgl"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "escope-protocol",
  "rs_lvgl_sys",
@@ -118,7 +118,7 @@ dependencies = [
 
 [[package]]
 name = "escope-protocol"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "minicbor",
 ]

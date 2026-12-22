@@ -65,7 +65,7 @@ embedts dev target/counter/scripts/main.tsx \
 
 Rust 固件依赖 `escope-agent` 和 `escope-protocol`，实现 `Backend`，将传输字节交给有界帧解码器。应用提供任务调度、HAL、显示与输入，断线时调用 `Agent::reset` 释放会话资源。`escope-lvgl` 提供 UI 线程桥和可选原生树适配器，适配器与应用使用同一 LVGL provider、ABI 和配置。
 
-已发布的 `escope-lvgl 0.6.0/native` 依赖 `rs_lvgl_sys` 0.8。仓库中的适配器已支持 0.13.0，使用已发布 SDK 的 0.13 应用可关闭 `native` 并实现 `TreeSource`。仍使用 rs_lvgl 0.7 的应用可选用 `escope-lvgl 0.5/native`。应用也可以使用默认的无 LVGL 依赖模式并提供自己的 `TreeSource`。参见 [LVGL 适配器](crates/escope-lvgl/README.md)。
+从 `escope-lvgl 0.6.1` 起，`native` 可与应用共享 `rs_lvgl_sys` 0.13.0。适配器接受 `>=0.8, <0.14`，控件和字体由应用选择。仍使用 rs_lvgl 0.7 的应用可选用 `escope-lvgl 0.5/native`。应用也可以使用默认的无 LVGL 依赖模式并提供自己的 `TreeSource`。参见 [LVGL 适配器](crates/escope-lvgl/README.md)。
 
 C/C++ 固件使用配套 C SDK 头文件与包装工程，按目标 triple、CPU/ABI、panic 策略和链接配置构建静态库。[独立 C/LVGL 示例](examples/c-lvgl/README.md) 展示原有 C 应用如何导出真实控件树，不使用 Rust LVGL provider。
 
@@ -76,7 +76,7 @@ C/C++ 固件使用配套 C SDK 头文件与包装工程，按目标 triple、CPU
 已有 Rust 环境时，也可从 crates.io 安装 CLI：
 
 ```sh
-cargo install escope-cli --version '=0.6.0' --locked
+cargo install escope-cli --version '=0.6.1' --locked
 ```
 
 CLI 与设备侧库最低需要 Rust 1.88；Inspector 使用 eframe/egui 0.37，最低需要 Rust 1.95。平台构建依赖见[构建与测试](https://umbrella22.github.io/EmbedScope_website/development/testing)。
