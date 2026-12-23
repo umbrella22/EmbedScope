@@ -36,7 +36,7 @@ dependencies = [
  "regex",
  "rustc-hash",
  "shlex",
- "syn 2.0.119",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -99,7 +99,7 @@ checksum = "b365fabc795046672053e29c954733ec3b05e4be654ab130fe8f1f94d7051f35"
 
 [[package]]
 name = "escope-lvgl"
-version = "0.6.1"
+version = "0.7.0"
 dependencies = [
  "escope-protocol",
  "rs_lvgl_sys",
@@ -118,7 +118,7 @@ dependencies = [
 
 [[package]]
 name = "escope-protocol"
-version = "0.6.1"
+version = "0.7.0"
 dependencies = [
  "minicbor",
 ]
@@ -260,9 +260,9 @@ checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 
 [[package]]
 name = "rs_lvgl"
-version = "0.13.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2f01a734b493f1ee6007ef566ce2a9894a57b6441cc7e62c3c0da6fda61d8601"
+checksum = "389d271e58bdeac5348fab9188f98d511f83ab09c2a9cf2d364db03ef15d329a"
 dependencies = [
  "bitflags",
  "cstr_core",
@@ -274,9 +274,9 @@ dependencies = [
 
 [[package]]
 name = "rs_lvgl_codegen"
-version = "0.13.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3104e0f893aca2ae60ba02214ff18a48e6fb6ebe469bbafa56392dedbe76d071"
+checksum = "8df220b43ae156a8831ac9113462dbcf22b86c27f879e64ccc9306e2732c2ae2"
 dependencies = [
  "Inflector",
  "proc-macro2",
@@ -287,9 +287,9 @@ dependencies = [
 
 [[package]]
 name = "rs_lvgl_sys"
-version = "0.13.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "baf58d3320d60bf4541332d648829f5057b62409afde37c17ee39e7fb3badba8"
+checksum = "c915b877c8571280741cc1b1e291fb4ebfd92d731e1196d22f92fdf4606d18ae"
 dependencies = [
  "bindgen",
  "cc",
@@ -298,9 +298,9 @@ dependencies = [
 
 [[package]]
 name = "rs_lvgl_ui"
-version = "0.13.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "06635ce37ee12aabba79bf01117cf4f8cccf7c6dd5f8a902119ce5ff8ff4afee"
+checksum = "6b4b11dc58ab473d15cafc6c9fe8eb3931186b35feb0a0d0466ff5e03a9caf41"
 dependencies = [
  "cstr_core",
  "cty",

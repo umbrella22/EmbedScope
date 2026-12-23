@@ -48,12 +48,12 @@ escope -d tcp://127.0.0.1:9337 diagnose --output diagnosis --logs 8
 
 除参考设备外，Inspector 可以直接检查实现 EmbedScope v1 的本地模拟器。`escope-desktop --live tcp://127.0.0.1:9337` 会自动连接并开启刷新，但仍默认在“检查”模式；发送点击需要用户主动切换。自动刷新目标间隔 100 ms，慢快照完成前不会重入或追补积压；不代表应用帧率。普通连接仍为 1 秒。`--live` 只接受显式回环 IP 和非零端口。原来的位置参数仍只预填地址，不自动打开串口或远端设备。
 
-通过 crates.io 安装带 `scope` 的原生模拟器（Rust 1.100+、C 工具链和 libclang），无需检出 EmbedTypescript 或 dangoOS。已有工作区配置 SDK 时可直接运行 `dev`。新建工程使用 [EmbedTS 0.6.0-dev.2 独立工具包](https://github.com/umbrella22/EmbedTypescript/releases/tag/embedts-v0.6.0-dev.2) 中的 `sdk/` 目录，替换下面的 `/path/to/sdk`。工具包的标准 CLI 不带 `scope`，本例使用 Cargo 安装的 CLI。若使用 npm 的 `@embed-typescript/sdk@0.6.0-dev.1`，请配套使用 `0.6.0-dev.1` CLI，并将 SDK 路径指向 npm 包内的 `abi4/`。
+通过 crates.io 安装带 `scope` 的原生模拟器（Rust 1.100+、C 工具链和 libclang），无需检出 EmbedTypescript 或 dangoOS。已有工作区配置 SDK 时可直接运行 `dev`。新建工程使用 [EmbedTS 0.6.0-dev.5 独立工具包](https://github.com/umbrella22/EmbedTypescript/releases/tag/embedts-v0.6.0-dev.5) 中的 `sdk/` 目录，替换下面的 `/path/to/sdk`。工具包的标准 CLI 不带 `scope`，本例使用 Cargo 安装的 CLI。若使用 npm 的 `@embed-typescript/sdk@0.6.0-dev.5`，请配套使用 `0.6.0-dev.5` CLI，并将 SDK 路径指向 npm 包内的 `abi4/`。
 
 ```sh
 # 从 EmbedScope 根目录执行；不需要运行 escope simulate
 cargo build --locked -p escope-desktop
-cargo install embedts-builder --version '=0.6.0-dev.2' --locked --features scope
+cargo install embedts-builder --version '=0.6.0-dev.5' --locked --features scope
 embedts init target/counter --sdk /path/to/sdk
 embedts dev target/counter/scripts/main.tsx \
   --scope --watch --port 0 --inspector target/debug/escope-desktop
@@ -65,7 +65,7 @@ embedts dev target/counter/scripts/main.tsx \
 
 Rust 固件依赖 `escope-agent` 和 `escope-protocol`，实现 `Backend`，将传输字节交给有界帧解码器。应用提供任务调度、HAL、显示与输入，断线时调用 `Agent::reset` 释放会话资源。`escope-lvgl` 提供 UI 线程桥和可选原生树适配器，适配器与应用使用同一 LVGL provider、ABI 和配置。
 
-从 `escope-lvgl 0.6.1` 起，`native` 可与应用共享 `rs_lvgl_sys` 0.13.0。适配器接受 `>=0.8, <0.14`，控件和字体由应用选择。仍使用 rs_lvgl 0.7 的应用可选用 `escope-lvgl 0.5/native`。应用也可以使用默认的无 LVGL 依赖模式并提供自己的 `TreeSource`。参见 [LVGL 适配器](crates/escope-lvgl/README.md)。
+`escope-lvgl 0.7.0` 的 `native` 功能仅支持 `rs_lvgl_sys 0.17.x`。从 0.13 迁移时，请同步升级应用中的 rs_lvgl 系列依赖。控件和字体由应用选择。应用也可以使用默认的无 LVGL 依赖模式并提供自己的 `TreeSource`。参见 [LVGL 适配器](crates/escope-lvgl/README.md)。
 
 C/C++ 固件使用配套 C SDK 头文件与包装工程，按目标 triple、CPU/ABI、panic 策略和链接配置构建静态库。[独立 C/LVGL 示例](examples/c-lvgl/README.md) 展示原有 C 应用如何导出真实控件树，不使用 Rust LVGL provider。
 
@@ -76,7 +76,7 @@ C/C++ 固件使用配套 C SDK 头文件与包装工程，按目标 triple、CPU
 已有 Rust 环境时，也可从 crates.io 安装 CLI：
 
 ```sh
-cargo install escope-cli --version '=0.6.1' --locked
+cargo install escope-cli --version '=0.7.0' --locked
 ```
 
 CLI 与设备侧库最低需要 Rust 1.88；Inspector 使用 eframe/egui 0.37，最低需要 Rust 1.95。平台构建依赖见[构建与测试](https://umbrella22.github.io/EmbedScope_website/development/testing)。
