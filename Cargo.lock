@@ -820,14 +820,14 @@ checksum = "0b5343afd4a8365a643ac588dab4cf234a190c7f6c88c9f6dd6ffe00837661b7"
 
 [[package]]
 name = "escope-agent"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "escope-protocol",
 ]
 
 [[package]]
 name = "escope-c-api"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "escope-agent",
  "escope-protocol",
@@ -835,7 +835,7 @@ dependencies = [
 
 [[package]]
 name = "escope-cli"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -848,7 +848,7 @@ dependencies = [
 
 [[package]]
 name = "escope-desktop"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "eframe",
  "escope-host",
@@ -863,7 +863,7 @@ dependencies = [
 
 [[package]]
 name = "escope-host"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "escope-agent",
  "escope-protocol",
@@ -879,7 +879,7 @@ dependencies = [
 
 [[package]]
 name = "escope-lvgl"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "escope-protocol",
  "rs_lvgl_sys",
@@ -887,7 +887,7 @@ dependencies = [
 
 [[package]]
 name = "escope-protocol"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "minicbor",
 ]
@@ -2509,9 +2509,9 @@ dependencies = [
 
 [[package]]
 name = "rs_lvgl_sys"
-version = "0.17.0"
+version = "0.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c915b877c8571280741cc1b1e291fb4ebfd92d731e1196d22f92fdf4606d18ae"
+checksum = "0d7467680d91ff06e452a2b798b4a7db9e3832e8e67562756e90c44c4eadee0d"
 dependencies = [
  "bindgen",
  "cc",

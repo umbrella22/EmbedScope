@@ -27,8 +27,8 @@ provider = next(p for p in metadata["packages"] if p["name"] == "rs_lvgl_sys")
 native = Path(provider["manifest_path"]).parent
 base = native / "vendor" / "include-9.6" / "lv_conf.h"
 widgets = re.findall(r'widget\(\s*"[^"]+"\s*,\s*"([^"]+)"', (native / "build.rs").read_text())
-if not widgets or provider["version"] != "0.17.0":
-    raise RuntimeError("expected the inspected rs_lvgl_sys 0.17.0 configuration contract")
+if not widgets or provider["version"] != "0.18.0":
+    raise RuntimeError("expected the inspected rs_lvgl_sys 0.18.0 configuration contract")
 
 consumer = WORK / "consumer"
 (consumer / "src").mkdir(parents=True)
@@ -46,7 +46,7 @@ flex = []
 
 [dependencies]
 escope-lvgl = {{ path = {json.dumps(str(ROOT / 'crates/escope-lvgl'))}, features = ["native"] }}
-rs_lvgl_sys = {{ version = "=0.17.0", default-features = false }}
+rs_lvgl_sys = {{ version = "=0.18.0", default-features = false }}
 """)
 (consumer / "src" / "main.rs").write_text("""use core::ptr::NonNull;
 use escope_lvgl::{native::NativeTree, TreeSource};
@@ -88,13 +88,13 @@ run(["cargo", "generate-lockfile", "--offline", "--manifest-path", str(consumer 
 old = WORK / "old-provider"
 (old / "src").mkdir(parents=True)
 (old / "src/lib.rs").touch()
-(old / "Cargo.toml").write_text((consumer / "Cargo.toml").read_text().replace("=0.17.0", "=0.13.0"))
+(old / "Cargo.toml").write_text((consumer / "Cargo.toml").read_text().replace("=0.18.0", "=0.17.0"))
 conflict = subprocess.run(["cargo", "generate-lockfile", "--manifest-path", str(old / "Cargo.toml")],
     cwd=ROOT, text=True, capture_output=True)
 (WORK / "old-provider.log").write_text(conflict.stdout + conflict.stderr)
 if conflict.returncode == 0 or not all(token in conflict.stderr for token in
-        ("rs_lvgl_sys", "escope-lvgl", "0.13.0", "0.17", "links", "lvgl")):
-    raise RuntimeError(f"expected a native provider conflict with 0.13.0, see {WORK / 'old-provider.log'}")
+        ("rs_lvgl_sys", "escope-lvgl", "0.17.0", "0.18", "links", "lvgl")):
+    raise RuntimeError(f"expected a native provider conflict with 0.17.0, see {WORK / 'old-provider.log'}")
 
 cases = []
 for case, flex, grid in [("no-layout", 0, 0), ("grid-only", 0, 1), ("flex-only", 1, 0)]:
