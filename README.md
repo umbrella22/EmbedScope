@@ -48,12 +48,14 @@ escope -d tcp://127.0.0.1:9337 diagnose --output diagnosis --logs 8
 
 除参考设备外，Inspector 可以直接检查实现 EmbedScope v1 的本地模拟器。`escope-desktop --live tcp://127.0.0.1:9337` 会自动连接并开启刷新，但仍默认在“检查”模式；发送点击需要用户主动切换。自动刷新目标间隔 100 ms，慢快照完成前不会重入或追补积压；不代表应用帧率。普通连接仍为 1 秒。`--live` 只接受显式回环 IP 和非零端口。原来的位置参数仍只预填地址，不自动打开串口或远端设备。
 
-通过 crates.io 安装带 `scope` 的原生模拟器（Rust 1.101+、C 工具链和 libclang），无需检出 EmbedTypescript 或 dangoOS。已有工作区配置 SDK 时可直接运行 `dev`。新建工程使用 [EmbedTS 0.6.0-dev.6 独立工具包](https://github.com/umbrella22/EmbedTypescript/releases/tag/embedts-v0.6.0-dev.6) 中的 `sdk/` 目录，替换下面的 `/path/to/sdk`。工具包的标准 CLI 不带 `scope`，本例使用 Cargo 安装的 CLI。若使用 npm 的 `@embed-typescript/sdk@0.6.0-dev.6`，请配套使用 `0.6.0-dev.6` CLI，并将 SDK 路径指向 npm 包内的 `abi4/`。
+示例使用 EmbedTS `0.6.0-dev.7` 的 CLI 和 SDK。准备 Rust 1.101+、C 工具链和 libclang，通过 crates.io 安装带 `scope` 功能的 CLI，无需检出 EmbedTypescript 或 dangoOS。已配置 SDK 的工作区可以直接运行 `dev`。
+
+新建工程时，将下面的 `/path/to/sdk` 换成[同版独立工具包](https://github.com/umbrella22/EmbedTypescript/releases)中的 `sdk/` 目录，或 npm 包 `@embed-typescript/sdk@0.6.0-dev.7` 中的 `abi4/` 目录。工具包的标准 CLI 不带 `scope`，请使用下面的 Cargo 安装命令。
 
 ```sh
 # 从 EmbedScope 根目录执行；不需要运行 escope simulate
 cargo build --locked -p escope-desktop
-cargo install embedts-builder --version '=0.6.0-dev.6' --locked --features scope
+cargo install embedts-builder --version '=0.6.0-dev.7' --locked --features scope
 embedts init target/counter --sdk /path/to/sdk
 embedts dev target/counter/scripts/main.tsx \
   --scope --watch --port 0 --inspector target/debug/escope-desktop
