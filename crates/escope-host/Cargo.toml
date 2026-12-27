@@ -16,9 +16,11 @@ tokio.workspace = true
 tokio-serial.workspace = true
 serialport = { version = "4.10.1", default-features = false, features = ["usbportinfo-interface"] }
 serde.workspace = true
-serde_json.workspace = true
 thiserror.workspace = true
 png.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
 libc = "0.2"
+
+[dev-dependencies]
+serde_json.workspace = true

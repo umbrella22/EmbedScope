@@ -1,6 +1,6 @@
 # Desktop Inspector development
 
-The Inspector uses eframe/egui 0.37 and requires Rust 1.95 or newer. CLI and device-side packages retain their own Rust 1.88 minimum. Build from the workspace root:
+The Inspector uses eframe/egui 0.38. All workspace packages require Rust 1.101 or newer. Build from the workspace root:
 
 ```sh
 cargo run -p escope-desktop -- tcp://127.0.0.1:9337

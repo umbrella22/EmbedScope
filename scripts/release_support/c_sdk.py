@@ -5,6 +5,7 @@ import re
 import shutil
 import shlex
 import tempfile
+import tomllib
 
 from .binaries import archive_directory, extract_zip
 from .common import DEVICE_PACKAGES, ROOT
@@ -12,6 +13,7 @@ from .packages import archive_files
 
 
 def c_sdk(context, archives):
+    rust_version = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["package"]["rust-version"]
     with tempfile.TemporaryDirectory(prefix="embedscope-c-sdk-") as temporary:
         stage = Path(temporary) / f"embedscope-c-sdk-{context.version}"
         stage.mkdir()
@@ -45,7 +47,7 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
 name = "escope-c-sdk"
 version = "{context.version}"
 edition = "2021"
-rust-version = "1.88"
+rust-version = "{rust_version}"
 publish = false
 
 [workspace]
@@ -75,7 +77,7 @@ The ZIP contains the C header, three EmbedScope Rust source packages, a locked
 dependency graph and a static-library wrapper. Cargo fetches third-party
 dependencies when building for the firmware target.
 
-Install Rust 1.88 or newer and the Rust target supported by the board toolchain:
+Install Rust {rust_version} or newer and the Rust target supported by the board toolchain:
 
 ```sh
 rustup target add riscv32imafc-unknown-none-elf

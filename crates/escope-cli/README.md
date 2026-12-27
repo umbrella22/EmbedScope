@@ -12,7 +12,7 @@ For an existing Rust environment, Cargo is an alternative:
 cargo install escope-cli --locked
 ```
 
-Source builds require Rust 1.88 or newer. Linux source builds also need `pkg-config` and `libudev` development files.
+Source builds require Rust 1.101 or newer. Linux source builds also need `pkg-config` and `libudev` development files.
 
 ## First session
 

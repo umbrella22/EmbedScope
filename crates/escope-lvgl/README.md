@@ -6,14 +6,14 @@ The default `no_std` crate provides `TreeSource`, `UiBridge` and a bounded `Node
 
 ```toml
 [dependencies]
-escope-lvgl = "0.8.0"
+escope-lvgl = "0.9.0"
 ```
 
 Enable `native` to share the application's `rs_lvgl_sys` provider. Version
-0.8.0 requires `rs_lvgl_sys 0.18.x` and leaves widget and font selection to the
+0.9.0 requires `rs_lvgl_sys 0.19.x` and leaves widget and font selection to the
 application. The [native example](../../examples/rs-lvgl-ui/README.md)
-uses registry 0.18.0. Upgrade all directly linked rs_lvgl crates to 0.18
-together with the adapter. A 0.17 provider cannot satisfy this version.
+uses registry 0.19.0. Upgrade all directly linked rs_lvgl crates to 0.19
+together with the adapter. A 0.18 provider cannot satisfy this version.
 You can also provide a custom `TreeSource` with `native` disabled.
 Cargo allows one `links = "lvgl"` provider. The application and adapter must
 resolve the same provider, source and configuration. Native bindings require a
@@ -40,4 +40,4 @@ layout, property or input-state changes, and serve requests on the LVGL thread.
 - [LVGL integration](https://umbrella22.github.io/EmbedScope_website/integration/lvgl)
 - [Rust integration](https://umbrella22.github.io/EmbedScope_website/integration/rust)
 
-Rust 1.88 or newer. MIT licensed. LVGL and rs_lvgl retain their own licenses.
+Rust 1.101 or newer. MIT licensed. LVGL and rs_lvgl retain their own licenses.

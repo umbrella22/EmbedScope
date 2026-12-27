@@ -30,7 +30,7 @@ registry 校验；Rust 包通过 crates.io 分发。Release 的 `SHA256SUMS` 覆
 
 修改 workspace 版本、内部依赖版本和 `Cargo.lock`，新增 `notes/vVERSION.md`。六个 crate 与 Inspector 的版本必须一致。已发布版本、tag 和公共资产不可覆盖。
 
-需要 Rust 1.99.1、Python 3.11+、原生 C 编译器、libclang 和裸机 RISC-V target。Linux 依赖列于 `.github/actions/setup-build/action.yml`。SDK/CLI 的 MSRV 为 Rust 1.88，Inspector 为 Rust 1.95。
+从源码构建 SDK、CLI 和 Inspector 最低需要 Rust 1.101。发布验证还需要 Python 3.11+、原生 C 编译器、libclang 和裸机 RISC-V target。Linux 依赖列于 `.github/actions/setup-build/action.yml`。
 
 ```sh
 rustup target add riscv32imafc-unknown-none-elf
@@ -40,7 +40,7 @@ python3 scripts/release.py verify
 python3 scripts/release.py binaries
 ```
 
-`verify` 构建六个 `.crate`，再通过独立消费工程验证 SDK、原生 LVGL 适配器与 CLI。原生消费工程从解包后的 SDK 和 registry `rs_lvgl` / `rs_lvgl_ui` 0.18.0 构建真实内存显示，使用 `api-0-8` 检查原生类型、层级、几何、revision、指针输入和显示刷新，以及双端滑块、文本输入、ChartSpec/history 和自定义 Props 更新；依赖图要求单一 `rs_lvgl_sys` 0.18.0 provider。夹具精确锁定 0.18.0，适配器仅接受 0.18.x，并通过负向依赖解析测试拒绝 0.17.0。C SDK 使用生成的工程运行真实 C harness，并构建裸机 RISC-V 静态库。
+`verify` 构建六个 `.crate`，再通过独立消费工程验证 SDK、原生 LVGL 适配器与 CLI。原生消费工程从解包后的 SDK 和 registry `rs_lvgl` / `rs_lvgl_ui` 0.19.0 构建真实内存显示，使用 `api-0-8` 检查原生类型、层级、几何、revision、指针输入和显示刷新，以及双端滑块、文本输入、ChartSpec/history 和自定义 Props 更新；依赖图要求单一 `rs_lvgl_sys` 0.19.0 provider。夹具精确锁定 0.19.0，适配器仅接受 0.19.x，并通过负向依赖解析测试拒绝 0.18.0。C SDK 使用生成的工程运行真实 C harness，并构建裸机 RISC-V 静态库。
 
 `binaries` 在匹配的本机平台构建 release 产物，解压 CLI 后执行完整命令闭环，并启动分发包内的真实 Inspector 完成窗口渲染检查。macOS 还校验解压后的代码签名；Linux 解出实际 AppImage，在 Xvfb 中渲染。AppImage 构建工具使用固定版本与 SHA-256。
 

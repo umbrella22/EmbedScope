@@ -242,14 +242,14 @@ impl Inspector {
                 tr!(self.i18n, "frame"),
                 metrics
                     .frame_ms
-                    .map_or(tr!(self.i18n, "unavailable"), |v| format!("{v} ms")),
+                    .map_or_else(|| tr!(self.i18n, "unavailable"), |v| format!("{v} ms")),
             );
             property(
                 ui,
                 tr!(self.i18n, "queue-depth"),
                 metrics
                     .queue_depth
-                    .map_or(tr!(self.i18n, "unavailable"), |v| v.to_string()),
+                    .map_or_else(|| tr!(self.i18n, "unavailable"), |v| v.to_string()),
             );
         }
         ui.add_space(10.0);

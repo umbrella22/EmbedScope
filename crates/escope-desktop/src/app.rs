@@ -257,9 +257,10 @@ impl eframe::App for Inspector {
 }
 
 fn bytes(i18n: &I18n, value: Option<u64>) -> String {
-    value.map_or(tr!(i18n, "unavailable"), |v| {
-        format!("{:.1} KiB", v as f64 / 1024.0)
-    })
+    value.map_or_else(
+        || tr!(i18n, "unavailable"),
+        |v| format!("{:.1} KiB", v as f64 / 1024.0),
+    )
 }
 
 fn default_capture_path() -> String {

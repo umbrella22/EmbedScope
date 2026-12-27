@@ -6,7 +6,7 @@ Rust host SDK for [EmbedScope](https://github.com/umbrella22/EmbedScope). The CL
 
 ```toml
 [dependencies]
-escope-host = "0.8.0"
+escope-host = "0.9.0"
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 ```
 
@@ -15,4 +15,4 @@ Linux builds require `pkg-config` and the `libudev` development package for seri
 - [Host SDK reference](https://umbrella22.github.io/EmbedScope_website/reference/sdk)
 - [Project and examples](https://github.com/umbrella22/EmbedScope)
 
-Rust 1.88 or newer. MIT licensed.
+Rust 1.101 or newer. MIT licensed.

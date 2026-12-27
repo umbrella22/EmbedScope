@@ -3,7 +3,8 @@ use crate::*;
 use core::{
     cell::{Cell, UnsafeCell},
     ffi::c_void,
-    mem, ptr,
+    mem,
+    ptr::{self, NonNull},
 };
 use escope_agent::Agent;
 use escope_protocol::{
@@ -51,13 +52,15 @@ pub unsafe extern "C" fn escope_init(
     callbacks: *const EsCallbacks,
     session_seed: u32,
 ) -> i32 {
-    if storage.is_null()
-        || !aligned(storage, mem::align_of::<Context>())
-        || storage_len < escope_context_size()
+    let Some(destination) = NonNull::new(storage).and_then(NonNull::try_cast_aligned::<Context>)
+    else {
+        return ES_INVALID_ARGUMENT;
+    };
+    if storage_len < escope_context_size()
         || session_seed == 0
         || !valid_range(storage.cast(), storage_len as usize)
         || callbacks.is_null()
-        || !aligned(callbacks, mem::align_of::<EsCallbacks>())
+        || !callbacks.is_aligned()
         || !valid_range(callbacks.cast(), mem::size_of::<EsCallbacks>())
         || overlaps(
             storage.cast(),
@@ -87,7 +90,7 @@ pub unsafe extern "C" fn escope_init(
     };
     // SAFETY: alignment and length were checked; storage is writable and does
     // not contain a live context. No callback executes during initialization.
-    unsafe { storage.cast::<Context>().write(context) };
+    unsafe { destination.write(context) };
     ES_OK
 }
 
@@ -304,14 +307,10 @@ pub unsafe extern "C" fn escope_push_log(
     }
 }
 
-fn aligned<T>(pointer: *const T, alignment: usize) -> bool {
-    (pointer as usize).is_multiple_of(alignment)
-}
-
 fn valid_range(pointer: *const u8, len: usize) -> bool {
     len == 0
         || (!pointer.is_null()
-            && (pointer as usize).checked_add(len).is_some()
+            && pointer.addr().checked_add(len).is_some()
             && len <= isize::MAX as usize)
 }
 
@@ -319,13 +318,11 @@ fn overlaps(a: *const u8, a_len: usize, b: *const u8, b_len: usize) -> bool {
     if a_len == 0 || b_len == 0 {
         return false;
     }
-    let (Some(a_end), Some(b_end)) = (
-        (a as usize).checked_add(a_len),
-        (b as usize).checked_add(b_len),
-    ) else {
+    let (Some(a_end), Some(b_end)) = (a.addr().checked_add(a_len), b.addr().checked_add(b_len))
+    else {
         return true;
     };
-    (a as usize) < b_end && (b as usize) < a_end
+    a.addr() < b_end && b.addr() < a_end
 }
 
 fn overlaps_context(context: *mut c_void, pointer: *const u8, len: usize) -> bool {
@@ -334,27 +331,26 @@ fn overlaps_context(context: *mut c_void, pointer: *const u8, len: usize) -> boo
 
 fn valid_output(context: *mut c_void, output: *mut u32) -> bool {
     !output.is_null()
-        && aligned(output, mem::align_of::<u32>())
+        && output.is_aligned()
         && valid_range(output.cast(), mem::size_of::<u32>())
         && !overlaps_context(context, output.cast(), mem::size_of::<u32>())
 }
 
 unsafe fn with_inner(context: *mut c_void, run: impl FnOnce(&mut Inner) -> i32) -> i32 {
-    if context.is_null()
-        || !aligned(context, mem::align_of::<Context>())
-        || !valid_range(context.cast(), mem::size_of::<Context>())
-    {
+    let Some(raw) = NonNull::new(context).and_then(NonNull::try_cast_aligned::<Context>) else {
+        return ES_INVALID_ARGUMENT;
+    };
+    if !valid_range(context.cast(), mem::size_of::<Context>()) {
         return ES_INVALID_ARGUMENT;
     }
-    let raw = context.cast::<Context>();
     // SAFETY: callers provide storage initialized by escope_init. Reading
     // magic alone also rejects a zero-filled, uninitialized allocation.
-    if unsafe { ptr::addr_of!((*raw).magic).read() } != MAGIC {
+    if unsafe { (&raw const (*raw.as_ptr()).magic).read() } != MAGIC {
         return ES_INVALID_ARGUMENT;
     }
     // SAFETY: magic establishes a previously initialized Context and its
     // allocation remains live; only shared access occurs outside UnsafeCell.
-    let context = unsafe { &*raw };
+    let context = unsafe { raw.as_ref() };
     if context.busy.replace(true) {
         return ES_BUSY;
     }

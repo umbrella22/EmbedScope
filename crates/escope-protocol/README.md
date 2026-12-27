@@ -6,7 +6,7 @@ The crate provides COBS framing, CRC validation, a bounded frame decoder, and ty
 
 ```toml
 [dependencies]
-escope-protocol = "0.8.0"
+escope-protocol = "0.9.0"
 ```
 
 Applications normally pair this crate with `escope-agent` on the device or `escope-host` on the host. Crate versions and the wire protocol major are separate: protocol compatibility is negotiated during Hello.
@@ -14,4 +14,4 @@ Applications normally pair this crate with `escope-agent` on the device or `esco
 - [Protocol reference](https://umbrella22.github.io/EmbedScope_website/reference/protocol)
 - [Rust integration](https://umbrella22.github.io/EmbedScope_website/integration/rust)
 
-Rust 1.88 or newer. MIT licensed.
+Rust 1.101 or newer. MIT licensed.

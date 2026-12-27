@@ -37,7 +37,7 @@ def metadata():
     packages = [{"name": name, "version": VERSION, "publish": None,
         "description": "SDK", "readme": "README.md", "license": "MIT",
         "repository": "https://github.com/umbrella22/EmbedScope", "homepage": "https://example.org",
-        "rust_version": "1.88", "dependencies": []} for name in PACKAGES]
+        "rust_version": "1.101", "dependencies": []} for name in PACKAGES]
     packages.append({"name": "escope-desktop", "version": VERSION, "publish": []})
     return {"packages": packages}
 
@@ -124,7 +124,7 @@ class NativeConsumerTests(unittest.TestCase):
             "source": "registry+https://github.com/rust-lang/crates.io-index",
             "manifest_path": f"/registry/{name}/Cargo.toml"}
             for name, version in [("escope-protocol", VERSION), ("escope-lvgl", VERSION),
-                ("rs_lvgl", "0.18.0"), ("rs_lvgl_ui", "0.18.0"), ("rs_lvgl_sys", "0.18.0")]]}
+                ("rs_lvgl", "0.19.0"), ("rs_lvgl_ui", "0.19.0"), ("rs_lvgl_sys", "0.19.0")]]}
 
     def test_mixed_native_provider_versions_are_rejected(self):
         value = self.registry_metadata()

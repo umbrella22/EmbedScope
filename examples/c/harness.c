@@ -178,6 +178,7 @@ int main(void) {
     assert(escope_init(context, size, NULL, 1) == ES_INVALID_ARGUMENT);
     assert(escope_init(context, size, &callbacks, 0) == ES_INVALID_ARGUMENT);
     assert(escope_init(context, size, &callbacks, 1) == ES_OK);
+    assert(escope_poll((uint8_t *)context + 1) == ES_INVALID_ARGUMENT);
     assert(escope_feed(context, NULL, 1, &consumed) == ES_INVALID_ARGUMENT);
     assert(escope_feed(context, NULL, 0, &consumed) == ES_OK && consumed == 0);
     assert(escope_feed(context, NULL, 0, NULL) == ES_INVALID_ARGUMENT);

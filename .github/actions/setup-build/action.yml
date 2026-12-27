@@ -18,6 +18,11 @@ runs:
         toolchain: ${{ inputs.toolchain }}
         targets: ${{ inputs.targets }}
         components: rustfmt, clippy
+    - name: Use the selected toolchain in the checkout and detached consumers
+      shell: bash
+      env:
+        SELECTED_TOOLCHAIN: ${{ inputs.toolchain }}
+      run: echo "RUSTUP_TOOLCHAIN=$SELECTED_TOOLCHAIN" >> "$GITHUB_ENV"
     - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
       with:
         key: ${{ inputs.toolchain }}

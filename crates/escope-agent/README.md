@@ -6,8 +6,8 @@ Implement `Backend` for device identity and the capabilities supported by the fi
 
 ```toml
 [dependencies]
-escope-agent = "0.8.0"
-escope-protocol = "0.8.0"
+escope-agent = "0.9.0"
+escope-protocol = "0.9.0"
 ```
 
 The packaged `poll_device` example demonstrates the transport loop on a host:
@@ -19,4 +19,4 @@ cargo run --example poll_device
 - [Rust integration](https://umbrella22.github.io/EmbedScope_website/integration/rust)
 - [Agent lifecycle](https://umbrella22.github.io/EmbedScope_website/development/architecture)
 
-Rust 1.88 or newer. MIT licensed.
+Rust 1.101 or newer. MIT licensed.

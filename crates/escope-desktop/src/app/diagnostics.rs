@@ -338,7 +338,7 @@ fn metrics_snapshot(ui: &mut egui::Ui, metrics: &Metrics, p: Palette, i18n: &I18
                 tr!(i18n, "frame-duration"),
                 metrics
                     .frame_ms
-                    .map_or(tr!(i18n, "unavailable"), |v| format!("{v} ms")),
+                    .map_or_else(|| tr!(i18n, "unavailable"), |v| format!("{v} ms")),
                 tr!(i18n, "backend-reported"),
             ),
         ]) {
@@ -380,14 +380,14 @@ fn metrics_snapshot(ui: &mut egui::Ui, metrics: &Metrics, p: Palette, i18n: &I18
             tr!(i18n, "frame-duration"),
             metrics
                 .frame_ms
-                .map_or(tr!(i18n, "unavailable"), |v| format!("{v} ms")),
+                .map_or_else(|| tr!(i18n, "unavailable"), |v| format!("{v} ms")),
             tr!(i18n, "frame-duration-help"),
         ),
         (
             tr!(i18n, "queue-depth"),
             metrics
                 .queue_depth
-                .map_or(tr!(i18n, "unavailable"), |v| v.to_string()),
+                .map_or_else(|| tr!(i18n, "unavailable"), |v| v.to_string()),
             tr!(i18n, "queue-depth-help"),
         ),
         (

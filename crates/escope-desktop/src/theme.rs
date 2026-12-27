@@ -73,7 +73,7 @@ pub fn apply(ctx: &egui::Context, dark: bool) {
     v.window_stroke = Stroke::new(1.0_f32, p.border);
     v.extreme_bg_color = p.background;
     v.faint_bg_color = p.raised;
-    v.code_bg_color = p.raised;
+    v.code.bg_color = p.raised;
     v.override_text_color = Some(p.text);
     v.weak_text_color = Some(p.muted);
     v.hyperlink_color = p.accent;
