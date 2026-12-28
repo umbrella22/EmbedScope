@@ -47,7 +47,7 @@ impl Inspector {
                     .auto_shrink([false, false])
                     .show(ui, |ui| {
                         let mut shown = 0;
-                        for &index in &self.tree_order {
+                        for &(index, depth) in &self.tree_order {
                             let node = &self.nodes[index];
                             if included.as_ref().is_some_and(|ids| !ids.contains(&node.id)) {
                                 continue;
@@ -96,7 +96,6 @@ impl Inspector {
                                 .layout_no_wrap(id.clone(), FontId::monospace(10.0), p.muted)
                                 .size()
                                 .x;
-                            let depth = self.depths.get(&node.id).copied().unwrap_or(0);
                             let indent = (depth as f32 * 12.0)
                                 .min((rect.width() - id_width - 80.0).max(0.0));
                             let left = rect.left() + 10.0 + indent;
@@ -438,7 +437,7 @@ impl Inspector {
                 .interact_pointer_pos()
                 .and_then(|pos| display_point(response.rect, source, pos))
             {
-                self.selected = node_at(&self.nodes, x, y);
+                self.selected = node_at(&self.nodes, &self.tree_order, x, y);
                 if self.inject {
                     self.send(Command::Tap(x, y));
                 }
@@ -704,11 +703,11 @@ fn display_point(rect: egui::Rect, source: egui::Vec2, position: egui::Pos2) -> 
     Some((point.x.floor() as u32, point.y.floor() as u32))
 }
 
-pub(super) fn node_at(nodes: &[UiNode], x: u32, y: u32) -> Option<u32> {
-    tree::preorder(nodes)
-        .into_iter()
+pub(super) fn node_at(nodes: &[UiNode], order: &[(usize, usize)], x: u32, y: u32) -> Option<u32> {
+    order
+        .iter()
         .rev()
-        .map(|index| &nodes[index])
+        .map(|&(index, _)| &nodes[index])
         .find(|node| {
             x as i64 >= node.x as i64
                 && y as i64 >= node.y as i64

@@ -65,5 +65,26 @@ fn display_selection_obeys_sibling_paint_order_across_nested_branches() {
         object(4, 2, "label"),
     ];
     // The later sibling is painted over the earlier column and its label.
-    assert_eq!(super::super::inspector::node_at(&nodes, 20, 20), Some(3));
+    let order = super::super::tree::preorder(&nodes);
+    assert_eq!(order, [(0, 0), (1, 1), (3, 2), (2, 1)]);
+    assert_eq!(
+        super::super::inspector::node_at(&nodes, &order, 20, 20),
+        Some(3)
+    );
+}
+
+#[test]
+fn display_depths_match_validated_paths_for_out_of_order_nodes() {
+    let nodes = vec![
+        object(3, 2, "label"),
+        object(1, 0, "row"),
+        object(4, 0, "row"),
+        object(2, 1, "column"),
+    ];
+    let depths = escope_host::tree_depths(&nodes).unwrap();
+    let order = super::super::tree::preorder(&nodes);
+    assert_eq!(order, [(1, 0), (3, 1), (0, 2), (2, 0)]);
+    for (index, depth) in order {
+        assert_eq!(depths[&nodes[index].id], depth);
+    }
 }

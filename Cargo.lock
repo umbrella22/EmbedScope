@@ -813,14 +813,14 @@ checksum = "95ed5e28ad74ffc073f621053b6e5e3e71a105add6990d4a060a455a52a53057"
 
 [[package]]
 name = "escope-agent"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "escope-protocol",
 ]
 
 [[package]]
 name = "escope-c-api"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "escope-agent",
  "escope-protocol",
@@ -828,7 +828,7 @@ dependencies = [
 
 [[package]]
 name = "escope-cli"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "anyhow",
  "clap",
@@ -841,7 +841,7 @@ dependencies = [
 
 [[package]]
 name = "escope-desktop"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "eframe",
  "escope-host",
@@ -856,7 +856,7 @@ dependencies = [
 
 [[package]]
 name = "escope-host"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "escope-agent",
  "escope-protocol",
@@ -872,7 +872,7 @@ dependencies = [
 
 [[package]]
 name = "escope-lvgl"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "escope-protocol",
  "rs_lvgl_sys",
@@ -880,7 +880,7 @@ dependencies = [
 
 [[package]]
 name = "escope-protocol"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "minicbor",
 ]

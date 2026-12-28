@@ -8,7 +8,7 @@ use crate::{
 use eframe::egui::{self, RichText};
 use escope_host::{Capture, DeviceInfo, Hello, LogRecord, Metrics, UiNode};
 use std::{
-    collections::{HashMap, VecDeque},
+    collections::VecDeque,
     sync::{mpsc, Arc},
     time::{Duration, Instant},
 };
@@ -56,8 +56,7 @@ pub struct Inspector {
     info: Option<DeviceInfo>,
     hello: Option<Hello>,
     nodes: Vec<UiNode>,
-    depths: HashMap<u32, usize>,
-    tree_order: Vec<usize>,
+    tree_order: Vec<(usize, usize)>,
     dtr: bool,
     selected: Option<u32>,
     metrics: Option<Metrics>,
@@ -112,7 +111,6 @@ impl Inspector {
             info: None,
             hello: None,
             nodes: Vec::new(),
-            depths: HashMap::new(),
             tree_order: Vec::new(),
             dtr: false,
             selected: None,
@@ -161,7 +159,6 @@ impl Inspector {
         self.info = None;
         self.hello = None;
         self.nodes.clear();
-        self.depths.clear();
         self.tree_order.clear();
         self.selected = None;
         self.metrics = None;
@@ -194,7 +191,6 @@ impl Inspector {
                 Update::Snapshot(nodes, metrics, capture) => {
                     self.selected =
                         evidence::selection_after_refresh(&self.nodes, &nodes, self.selected);
-                    self.depths = escope_host::tree_depths(&nodes).unwrap_or_default();
                     self.tree_order = tree::preorder(&nodes);
                     self.nodes = nodes;
                     self.metrics = metrics;

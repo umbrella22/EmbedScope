@@ -2,9 +2,9 @@
 use escope_host::UiNode;
 use std::collections::{HashMap, HashSet};
 
-/// Group descendants with their parents, preserving provider sibling order.
+/// Return (node index, depth) in display order, preserving sibling order.
 /// Session::ui_tree validates parent paths before a snapshot reaches the UI.
-pub(super) fn preorder(nodes: &[UiNode]) -> Vec<usize> {
+pub(super) fn preorder(nodes: &[UiNode]) -> Vec<(usize, usize)> {
     let mut children = HashMap::<u32, Vec<usize>>::new();
     for (index, node) in nodes.iter().enumerate() {
         children.entry(node.parent).or_default().push(index);
@@ -15,12 +15,12 @@ pub(super) fn preorder(nodes: &[UiNode]) -> Vec<usize> {
         .into_iter()
         .flatten()
         .rev()
-        .copied()
+        .map(|&index| (index, 0))
         .collect();
-    while let Some(index) = stack.pop() {
-        order.push(index);
+    while let Some((index, depth)) = stack.pop() {
+        order.push((index, depth));
         if let Some(children) = children.get(&nodes[index].id) {
-            stack.extend(children.iter().rev().copied());
+            stack.extend(children.iter().rev().map(|&child| (child, depth + 1)));
         }
     }
     order

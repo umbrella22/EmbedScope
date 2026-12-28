@@ -248,30 +248,38 @@ pub fn tree_depths(nodes: &[UiNode]) -> Result<HashMap<u32, usize>> {
         }
     }
     let mut depths = HashMap::with_capacity(nodes.len());
+    let mut path = Vec::new();
+    // No valid depth reaches this value. A pending entry belongs to the
+    // current path because each path is resolved before the next one starts.
+    const PENDING: usize = usize::MAX;
     for node in nodes {
-        if depths.contains_key(&node.id) {
+        // Parent-first providers need no temporary path at all.
+        if node.parent == 0 {
+            depths.insert(node.id, 0);
+            continue;
+        }
+        if let Some(&depth) = depths.get(&node.parent) {
+            depths.insert(node.id, depth + 1);
             continue;
         }
         let mut cursor = node.id;
-        let mut path = Vec::new();
-        let mut visited = HashSet::new();
         let mut depth = loop {
-            if let Some(depth) = depths.get(&cursor) {
-                break depth + 1;
+            match depths.get(&cursor) {
+                Some(&PENDING) => return Err(Error::Protocol("cycle in tree parents".into())),
+                Some(&d) => break d + 1,
+                None => {}
             }
-            if !visited.insert(cursor) {
-                return Err(Error::Protocol("cycle in tree parents".into()));
-            }
-            path.push(cursor);
             let parent = *parents
                 .get(&cursor)
                 .ok_or_else(|| Error::Protocol("tree references a missing parent".into()))?;
+            depths.insert(cursor, PENDING);
+            path.push(cursor);
             if parent == 0 {
                 break 0;
             }
             cursor = parent;
         };
-        for id in path.into_iter().rev() {
+        while let Some(id) = path.pop() {
             depths.insert(id, depth);
             depth += 1;
         }
@@ -296,6 +304,25 @@ mod tests {
             revision: 1,
         }
     }
+    #[test]
+    fn depths_preserve_forests_and_reject_invalid_identity_and_cycles() {
+        assert!(tree_depths(&[]).unwrap().is_empty());
+        let nodes = [node(3, 2), node(4, 2), node(5, 0), node(2, 1), node(1, 0)];
+        assert_eq!(
+            tree_depths(&nodes).unwrap(),
+            HashMap::from([(1, 0), (2, 1), (3, 2), (4, 2), (5, 0)])
+        );
+        for invalid in [
+            vec![node(0, 0)],
+            vec![node(2, 0), node(2, 1)],
+            vec![node(2, 2)],
+            vec![node(1, 2), node(2, 3), node(3, 2)],
+            vec![node(1, 2), node(2, 3)],
+        ] {
+            assert!(tree_depths(&invalid).is_err());
+        }
+    }
+
     #[test]
     fn validates_parent_paths_and_handles_deep_reverse_order_tree() {
         let mut nodes: Vec<_> = (1..=4096).map(|id| node(id, id - 1)).collect();

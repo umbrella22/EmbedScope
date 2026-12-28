@@ -124,7 +124,7 @@ fn renamed_views_keep_native_kinds_and_respond_to_pointer_input() {
         assert!(before_pixels.iter().any(|channel| *channel != 0));
         {
             let root = NonNull::new(sys::lv_screen_active()).unwrap();
-            let mut bridge = UiBridge::new(NativeTree::<64>::new(root));
+            let mut bridge = UiBridge::new(NativeTree::<64>::new(root).with_snapshot());
             let (before, old_query) = snapshot(&mut bridge);
             for kind in ["bar", "msgbox", "animimage", "slider", "button", "column"] {
                 assert!(before.iter().any(|node| node.2 == kind), "missing {kind}");

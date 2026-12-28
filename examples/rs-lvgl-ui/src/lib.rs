@@ -16,8 +16,8 @@ mod tests {
 
     pub(super) type Node = (u32, u32, String, i32, i32, u32, u32, u32);
 
-    pub(super) fn snapshot<const N: usize>(
-        bridge: &mut UiBridge<NativeTree<N>>,
+    pub(super) fn snapshot<T: escope_lvgl::TreeSource>(
+        bridge: &mut UiBridge<T>,
     ) -> (Vec<Node>, TreeQuery) {
         let mut query = TreeQuery::default();
         let mut nodes = Vec::new();

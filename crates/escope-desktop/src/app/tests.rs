@@ -1,6 +1,7 @@
 use super::*;
 use eframe::Storage as _;
 use escope_host::protocol::{capability, CaptureMeta, PixelFormat};
+use std::collections::HashMap;
 
 mod layout;
 mod tree;
